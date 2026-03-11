@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>零跑D19 助销工具 - 华南区域版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* 使用专业渐变背景替代原图片 */
+        .hero-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #1e40af 100%);
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+        .hero-overlay {
+            background: linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.3) 100%);
+        }
+        
+        .script-card { transition: all 0.3s ease; }
+        .script-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); }
+        .must-tag { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        
+        .slot-machine {
+            perspective: 1000px;
+            height: 180px;
+            position: relative;
+            overflow: hidden;
+            background: #0f172a;
+            border-radius: 12px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+        .slot-item {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.1s;
+        }
+        .slot-item.highlight {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            font-size: 1.2rem;
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.5);
+        }
+        
+        .modal { 
+            display: none; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.6); 
+            z-index: 100; 
+            justify-content: center; 
+            align-items: center; 
+        }
+        .modal.show { display: flex; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-content { animation: slideUp 0.3s; }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        @media (max-width: 768px) {
+            .hero-text { font-size: 2.5rem !important; }
+            .hero-sub { font-size: 1rem !important; letter-spacing: 0.3em !important; }
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased">
+
+    <!-- 车型海报区域 - 使用渐变背景替代 -->
+    <div class="hero-bg w-full h-56 md:h-72 overflow-hidden relative">
+        <div class="hero-overlay absolute inset-0 flex flex-col justify-center items-center text-white px-4 relative z-10">
+            <div class="mb-4 bg-white/20 backdrop-blur-sm rounded-full p-4 border border-white/30">
+                <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
+                </svg>
+            </div>
+            <h1 class="hero-text text-5xl md:text-6xl font-bold mb-2 tracking-wider drop-shadow-2xl">零跑D19</h1>
+            <p class="hero-sub text-lg md:text-xl tracking-[0.4em] font-light drop-shadow-md opacity-90">科技豪华旗舰SUV</p>
+        </div>
+    </div>
+
+    <!-- 顶部导航 -->
+    <header class="bg-gradient-to-r from-blue-900 to-blue-800 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-14">
+                <div class="flex items-center space-x-2">
+                    <div class="bg-white text-blue-900 rounded px-2 py-1 font-bold text-sm">D19</div>
+                    <div class="text-xs md:text-sm font-medium opacity-90" id="mode-indicator">学习模式</div>
+                </div>
+                
+                <div class="flex bg-blue-800/50 rounded-lg p-1 space-x-1">
+                    <button onclick="switchMode('study')" id="btn-study" class="mode-btn active px-3 py-1.5 rounded text-xs md:text-sm font-medium bg-white text-blue-900 shadow transition-all">
+                        📖 学习
+                    </button>
+                    <button onclick="switchMode('coach')" id="btn-coach" class="mode-btn px-3 py-1.5 rounded text-xs md:text-sm font-medium text-blue-100 hover:bg-blue-700 transition-all">
+                        👨‍🏫 抽查
+                    </button>
+                    <button onclick="switchMode('analytics')" id="btn-analytics" class="mode-btn px-3 py-1.5 rounded text-xs md:text-sm font-medium text-blue-100 hover:bg-blue-700 transition-all">
+                        📊 数据
+                    </button>
+                    <button onclick="openAdminModal()" class="px-3 py-1.5 rounded text-xs md:text-sm font-medium text-yellow-300 hover:text-yellow-200 border border-yellow-500/30 hover:border-yellow-400 transition-all">
+                        🔐 管理
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 学习模式登录弹窗 -->
+    <div id="study-login-modal" class="modal show">
+        <div class="modal-content bg-white rounded-2xl p-6 w-full max-w-md mx-4 shadow-2xl">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900">学员身份确认</h3>
+                <p class="text-sm text-gray-500 mt-1">请输入您的信息开始学习</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">门店名称 <span class="text-red-500">*</span></label>
+                    <input type="text" id="study-store" placeholder="零跑中心广州科学城店" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none text-gray-900 placeholder-gray-400">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">岗位 <span class="text-red-500">*</span></label>
+                    <select id="study-position" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="">请选择岗位</option>
+                        <option value="体验工程师">体验工程师</option>
+                        <option value="主播">主播</option>
+                        <option value="DCC">DCC</option>
+                        <option value="交付">交付</option>
+                        <option value="售后">售后</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">姓名 <span class="text-red-500">*</span></label>
+                    <input type="text" id="study-name" placeholder="请输入您的姓名" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                
+                <button onclick="submitStudyLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition-colors mt-2">
+                    开始学习
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 管理员密码弹窗 -->
+    <div id="admin-modal" class="modal">
+        <div class="modal-content bg-white rounded-2xl p-6 w-full max-w-sm mx-4 shadow-2xl">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <svg class="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900">区域培训管理分析</h3>
+                <p class="text-sm text-gray-500 mt-1">请输入管理员密码</p>
+            </div>
+            
+            <div class="space-y-4">
+                <input type="password" id="admin-password" placeholder="请输入密码" class="w-full border border-gray-300 rounded-lg px-3 py-3 text-center text-lg tracking-widest focus:ring-2 focus:ring-yellow-500 outline-none">
+                <button onclick="verifyAdmin()" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3 rounded-lg transition-colors">
+                    验证进入
+                </button>
+                <button onclick="closeAdminModal()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 rounded-lg transition-colors text-sm">
+                    取消
+                </button>
+            </div>
+            <p id="admin-error" class="text-red-500 text-sm text-center mt-3 hidden">密码错误，请重试</p>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <main class="max-w-7xl mx-auto px-4 pb-24 pt-4">
+        
+        <!-- 学习模式 -->
+        <div id="study-mode" class="flex flex-col lg:flex-row gap-6">
+            <aside class="lg:w-1/4 space-y-4">
+                <div class="bg-gradient-to-br from-orange-500 to-red-600 text-white rounded-xl p-4 shadow-lg cursor-pointer transform hover:scale-105 transition-transform" onclick="scrollToSection('summary')">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold bg-white/20 px-2 py-1 rounded">必背</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </div>
+                    <h3 class="font-bold text-lg mb-1">一句话话术</h3>
+                    <p class="text-sm opacity-90 line-clamp-3">D19车长超过5米2，是所有9系旗舰SUV里纯电续航最长的...</p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 font-bold text-gray-700 flex items-center text-sm">
+                        <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        核心卖点导航
+                    </div>
+                    <nav class="divide-y divide-gray-100 max-h-[50vh] overflow-y-auto scrollbar-hide" id="nav-menu"></nav>
+                </div>
+
+                <div class="bg-blue-50 rounded-xl p-4 border border-blue-100">
+                    <h4 class="font-bold text-blue-900 mb-2 text-xs">话术统计</h4>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="bg-white rounded p-2 text-center">
+                            <div class="text-xl font-bold text-blue-600" id="total-items">0</div>
+                            <div class="text-gray-500 scale-90">讲解要点</div>
+                        </div>
+                        <div class="bg-white rounded p-2 text-center">
+                            <div class="text-xl font-bold text-red-500" id="must-items">0</div>
+                            <div class="text-gray-500 scale-90">必讲项</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="lg:w-3/4 space-y-6">
+                <!-- 搜索栏 -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sticky top-16 z-30">
+                    <div class="relative">
+                        <input type="text" id="search-input" placeholder="搜索卖点关键词（如：零重力、续航、安全）..." 
+                               class="w-full pl-4 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                               oninput="filterContent(this.value)">
+                    </div>
+                </div>
+
+                <div id="content-area"></div>
+            </div>
+        </div>
+
+        <!-- 零跑教练抽查模式 -->
+        <div id="coach-mode" class="hidden space-y-6 max-w-4xl mx-auto">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">👨‍🏫 零跑教练话术抽查</h2>
+                        <p class="text-sm text-gray-500 mt-1">从7大核心卖点中随机抽取4项进行考核</p>
+                    </div>
+                    <div class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-bold">教练端</div>
+                </div>
+
+                <!-- 基础信息 -->
+                <div class="bg-blue-50 rounded-xl p-5 mb-6 border border-blue-200">
+                    <h3 class="font-bold text-blue-900 mb-4 text-sm">抽查信息录入</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">城市 <span class="text-red-500">*</span></label>
+                            <select id="coach-city" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="">请选择城市</option>
+                                <optgroup label="广东省">
+                                    <option value="广州">广州</option>
+                                    <option value="深圳">深圳</option>
+                                    <option value="佛山">佛山</option>
+                                    <option value="东莞">东莞</option>
+                                    <option value="中山">中山</option>
+                                    <option value="珠海">珠海</option>
+                                    <option value="江门">江门</option>
+                                    <option value="肇庆">肇庆</option>
+                                    <option value="惠州">惠州</option>
+                                    <option value="汕头">汕头</option>
+                                    <option value="潮州">潮州</option>
+                                    <option value="揭阳">揭阳</option>
+                                    <option value="汕尾">汕尾</option>
+                                    <option value="湛江">湛江</option>
+                                    <option value="茂名">茂名</option>
+                                    <option value="阳江">阳江</option>
+                                    <option value="韶关">韶关</option>
+                                    <option value="清远">清远</option>
+                                    <option value="云浮">云浮</option>
+                                    <option value="梅州">梅州</option>
+                                    <option value="河源">河源</option>
+                                </optgroup>
+                                <optgroup label="海南省">
+                                    <option value="海口">海口</option>
+                                    <option value="三亚">三亚</option>
+                                    <option value="三沙">三沙</option>
+                                    <option value="儋州">儋州</option>
+                                    <option value="五指山">五指山</option>
+                                    <option value="琼海">琼海</option>
+                                    <option value="文昌">文昌</option>
+                                    <option value="万宁">万宁</option>
+                                    <option value="东方">东方</option>
+                                    <option value="定安">定安</option>
+                                    <option value="屯昌">屯昌</option>
+                                    <option value="澄迈">澄迈</option>
+                                    <option value="临高">临高</option>
+                                    <option value="白沙">白沙</option>
+                                    <option value="昌江">昌江</option>
+                                    <option value="乐东">乐东</option>
+                                    <option value="陵水">陵水</option>
+                                    <option value="保亭">保亭</option>
+                                    <option value="琼中">琼中</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">门店名称 <span class="text-red-500">*</span></label>
+                            <input type="text" id="coach-store" placeholder="如：零跑中心广州科学城店" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">零跑教练姓名 <span class="text-red-500">*</span></label>
+                            <input type="text" id="coach-name" placeholder="请输入您的姓名" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">被抽查人姓名 <span class="text-red-500">*</span></label>
+                            <input type="text" id="coach-staff" placeholder="被考核销售顾问姓名" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-medium text-gray-700 mb-1">抽查时间 <span class="text-red-500">*</span></label>
+                            <input type="datetime-local" id="coach-time" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 随机抽取区域 -->
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-gray-900">🎰 随机抽查项目</h3>
+                        <span class="text-xs text-gray-500">从7大核心卖点中抽取4项</span>
+                    </div>
+                    
+                    <div class="slot-machine mb-4 relative" id="slot-machine">
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+                            <div class="w-full h-16 border-y-4 border-yellow-500 bg-yellow-500/10"></div>
+                        </div>
+                        <div id="slot-list" class="absolute w-full transition-transform duration-100">
+                            <!-- JS动态填充 -->
+                        </div>
+                    </div>
+                    
+                    <button onclick="startRolling()" id="roll-btn" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold py-4 rounded-xl shadow-lg transition-all transform active:scale-95 flex items-center justify-center gap-2">
+                        <svg class="w-6 h-6 animate-spin hidden" id="roll-icon" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                        <span id="roll-text">🎲 开始随机抽取</span>
+                    </button>
+                </div>
+
+                <!-- 评分区域（抽取后显示） -->
+                <div id="quiz-area" class="hidden space-y-4">
+                    <div class="flex justify-between items-center pb-2 border-b border-gray-200">
+                        <h3 class="font-bold text-gray-900">📝 话术评分</h3>
+                        <span class="text-xs text-gray-500">请针对抽中的4项进行评分</span>
+                    </div>
+                    <div id="quiz-items" class="space-y-3"></div>
+                    
+                    <button onclick="submitCoachQuiz()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg shadow-lg transition-colors mt-4">
+                        提交抽查结果
+                    </button>
+                </div>
+
+                <div id="coach-result" class="hidden mt-6"></div>
+            </div>
+        </div>
+
+        <!-- 数据分析模式（公开版） -->
+        <div id="analytics-mode" class="hidden space-y-6">
+            <!-- 总览卡片 -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-xl p-4 shadow-lg">
+                    <div class="text-2xl font-bold" id="stat-total-records">0</div>
+                    <div class="text-xs opacity-90">总抽查次数</div>
+                </div>
+                <div class="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-xl p-4 shadow-lg">
+                    <div class="text-2xl font-bold" id="stat-total-stores">0</div>
+                    <div class="text-xs opacity-90">覆盖门店数</div>
+                </div>
+                <div class="bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-xl p-4 shadow-lg">
+                    <div class="text-2xl font-bold" id="stat-avg-score">0</div>
+                    <div class="text-xs opacity-90">总体平均分</div>
+                </div>
+                <div class="bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-xl p-4 shadow-lg">
+                    <div class="text-2xl font-bold" id="stat-pass-rate">0%</div>
+                    <div class="text-xs opacity-90">合格率</div>
+                </div>
+            </div>
+
+            <!-- 龙虎榜 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex items-center justify-between mb-4 border-b border-gray-100 pb-4">
+                    <h3 class="text-lg font-bold text-gray-900 flex items-center">
+                        <span class="mr-2">🏆</span> 门店龙虎榜
+                        <span class="ml-2 text-xs font-normal text-gray-500">（按平均分排名）</span>
+                    </h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50 text-gray-600">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-medium">排名</th>
+                                <th class="px-4 py-3 text-left font-medium">门店</th>
+                                <th class="px-4 py-3 text-left font-medium">城市</th>
+                                <th class="px-4 py-3 text-center font-medium">抽查次数</th>
+                                <th class="px-4 py-3 text-center font-medium">平均分</th>
+                                <th class="px-4 py-3 text-center font-medium">合格率</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-body" class="divide-y divide-gray-100">
+                            <tr><td colspan="6" class="text-center py-8 text-gray-400">暂无数据</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 图表分析 -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h4 class="text-sm font-bold text-gray-700 mb-3">各城市抽查频次分布</h4>
+                    <div class="chart-container">
+                        <canvas id="cityChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h4 class="text-sm font-bold text-gray-700 mb-3">分数段分布</h4>
+                    <div class="chart-container">
+                        <canvas id="scoreDistChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 区域培训管理后台（密码保护） -->
+        <div id="admin-mode" class="hidden space-y-6">
+            <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-4 flex justify-between items-center">
+                <div>
+                    <h2 class="text-lg font-bold text-yellow-900">🔐 区域培训管理分析后台</h2>
+                    <p class="text-xs text-yellow-700 mt-1">密码保护区域 - 仅培训经理可访问</p>
+                </div>
+                <button onclick="exitAdmin()" class="text-xs bg-white border border-yellow-300 text-yellow-700 px-3 py-1 rounded hover:bg-yellow-100">
+                    退出管理
+                </button>
+            </div>
+
+            <!-- 深度数据总览 -->
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+                    <div class="text-xs text-gray-500 mb-1">总学习人次</div>
+                    <div class="text-2xl font-bold text-blue-600" id="admin-study-count">0</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+                    <div class="text-xs text-gray-500 mb-1">总抽查次数</div>
+                    <div class="text-2xl font-bold text-green-600" id="admin-quiz-count">0</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+                    <div class="text-xs text-gray-500 mb-1">覆盖城市数</div>
+                    <div class="text-2xl font-bold text-purple-600" id="admin-city-count">0</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+                    <div class="text-xs text-gray-500 mb-1">覆盖门店数</div>
+                    <div class="text-2xl font-bold text-orange-600" id="admin-store-count">0</div>
+                </div>
+                <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+                    <div class="text-xs text-gray-500 mb-1">综合达标率</div>
+                    <div class="text-2xl font-bold text-red-600" id="admin-pass-rate">0%</div>
+                </div>
+            </div>
+
+            <!-- 深度分析图表 -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h4 class="text-sm font-bold text-gray-700 mb-3">城市抽查质量对比（平均分）</h4>
+                    <div class="chart-container">
+                        <canvas id="adminCityChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h4 class="text-sm font-bold text-gray-700 mb-3">门店抽查参与热力图（Top 15）</h4>
+                    <div class="chart-container">
+                        <canvas id="adminStoreChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 薄弱环节分析 -->
+            <div class="bg-red-50 rounded-xl p-6 border border-red-200">
+                <h4 class="text-sm font-bold text-red-900 mb-4 flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    区域薄弱环节分析（低分项目Top 5）
+                </h4>
+                <div id="admin-weak-points" class="space-y-2">
+                    <div class="bg-white p-4 rounded border border-gray-200 text-center text-gray-500 text-sm">
+                        暂无数据，开始抽查后将自动分析薄弱环节
+                    </div>
+                </div>
+            </div>
+
+            <!-- 原始数据导出 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="text-sm font-bold text-gray-700">原始数据管理</h4>
+                    <div class="space-x-2">
+                        <button onclick="exportAllData()" class="text-xs bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">导出全部数据</button>
+                        <button onclick="clearAllData()" class="text-xs bg-red-100 text-red-600 px-4 py-2 rounded hover:bg-red-200">清空数据</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto max-h-96 border border-gray-200 rounded-lg">
+                    <table class="w-full text-xs">
+                        <thead class="bg-gray-50 sticky top-0">
+                            <tr>
+                                <th class="px-3 py-2 text-left font-medium">时间</th>
+                                <th class="px-3 py-2 text-left font-medium">类型</th>
+                                <th class="px-3 py-2 text-left font-medium">城市</th>
+                                <th class="px-3 py-2 text-left font-medium">门店</th>
+                                <th class="px-3 py-2 text-left font-medium">人员</th>
+                                <th class="px-3 py-2 text-center font-medium">得分</th>
+                                <th class="px-3 py-2 text-center font-medium">结果</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-data-table" class="divide-y divide-gray-100">
+                            <tr>
+                                <td colspan="7" class="text-center py-8 text-gray-400">暂无数据</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 底部版权 -->
+    <footer class="bg-gray-100 border-t border-gray-200 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-xs text-gray-500 font-medium">华南区域培训 | 零跑D19产品话术助销工具 V4.0</p>
+            <p class="text-[10px] text-gray-400 mt-1">仅供内部培训使用，请勿外传 © 2026</p>
+        </div>
+    </footer>
+
+    <script>
+        // 7大核心卖点（用于随机抽取）
+        const coreSellingPoints = [
+            { id: 'summary', title: '一句话话术', category: '核心记忆', score: 10 },
+            { id: 'comfort-zero-gravity', title: '120°真零重力座椅', category: '旗舰舒适', score: 10 },
+            { id: 'comfort-oxygen', title: '车规级森野氧舱', category: '旗舰舒适', score: 10 },
+            { id: 'range-erev', title: '增程500km纯电续航', category: '旗舰续航', score: 10 },
+            { id: 'range-ev', title: '纯电720km续航', category: '旗舰续航', score: 10 },
+            { id: 'safety-passive', title: '被动安全-2000兆帕热成型钢', category: '旗舰安全', score: 10 },
+            { id: 'drive-suspension', title: '闭式双腔空簧+豪华四驱', category: '旗舰驾控', score: 10 }
+        ];
+
+        // 完整话术数据（用于学习模式）
+        const fullScripts = [
+            {
+                id: 'summary',
+                category: '核心记忆',
+                title: '一句话话术',
+                isMust: true,
+                content: `D19车长超过5米2，是所有9系旗舰SUV里纯电续航最长的，增程版纯电续航500公里；纯电版续航720公里，全系标配宁德时代的电池。<br><br>车前可以做饭，车内可以吸氧，车后可以睡觉，想怎么躺就怎么躺，六座七座放心选，宽敞体面又安全。`,
+                keyPoints: ['5252mm车长', '9系最长续航', '宁德时代', '车前做饭', '车内吸氧', '车后睡觉']
+            },
+            {
+                id: 'comfort-zero-gravity',
+                category: '旗舰舒适',
+                title: '120°真零重力座椅',
+                isMust: true,
+                content: `• <strong>零重力原理：</strong>传统座椅腰椎承受3倍体重压力，零重力座椅将压力分散到背部、臀部、腿部多点，腰椎压力明显降低<br><br>• <strong>放松效果：</strong>一键开启，15分钟深度放松相当于普通睡眠1小时，腰背疲劳缓解，椎间盘压力降低，后续驾驶更安全<br><br>• <strong>集成式安全带：</strong>卷收器直接装在座椅靠背上，无论座椅角度如何，肩带始终贴合肩部，腰带贴合髋部，舒适又安全`,
+                keyPoints: ['120°零重力', '15分钟=1小时睡眠', '分散体压', '集成式安全带']
+            },
+            {
+                id: 'comfort-oxygen',
+                category: '旗舰舒适',
+                title: '同级首创车规级森野氧舱',
+                isMust: true,
+                content: `• <strong>制氧功能：</strong>车规级制氧，日常用车防止驾驶员犯困，行车更安全<br><br>• <strong>高原场景：</strong>自驾318，车外青藏高原，车内森野氧舱，带老人自驾不怕高原反应<br><br>• <strong>医用级别：</strong>每分钟制氧8L，满员也足够；达到医用级别，家有需氧老人再合适不过`,
+                keyPoints: ['车规级制氧', '防犯困', '8L/分钟', '医用级别', '高原反应预防']
+            },
+            {
+                id: 'range-erev',
+                category: '旗舰续航',
+                title: '增程500km纯电续航',
+                isMust: true,
+                content: `• <strong>超大电池：</strong>可油可电车型中最大的80.3kWh动力电池，宁德时代电芯<br><br>• <strong>续航能力：</strong>CLTC纯电续航500km（比很多纯电车型还长），日常当纯电车开，省钱；应急用油，省心<br><br>• <strong>800V高压：</strong>30%-80%仅需15分钟，喝杯咖啡充200+公里，无补能焦虑`,
+                keyPoints: ['80.3kWh', '宁德时代', '纯电续航500km', '800V高压', '15分钟快充']
+            },
+            {
+                id: 'range-ev',
+                category: '旗舰续航',
+                title: '纯电720km续航',
+                isMust: true,
+                content: `• <strong>超大电池：</strong>115kWh超大电池，宁德时代全球首发混合电芯<br><br>• <strong>续航能力：</strong>CLTC纯电续航720km，9系SUV中纯电续航最长<br><br>• <strong>1000V高压：</strong>充电15分钟跑350公里，城市代步长途出行均无焦虑`,
+                keyPoints: ['115kWh', '混合电芯', '720km续航', '1000V高压', '15分钟350公里']
+            },
+            {
+                id: 'safety-passive',
+                category: '旗舰安全',
+                title: '被动安全',
+                isMust: true,
+                content: `• <strong>认证标准：</strong>极少数同时满足C-NCAP五星和中保研最高评级设计标准<br><br>• <strong>车身结构：</strong>9横3纵4连环笼式设计，前后十二宫格铝合金防撞梁，金钟罩防护<br><br>• <strong>高强度钢：</strong>16处潜水艇级2000兆帕热成型钢<br><br>• <strong>安全气囊：</strong>9处气囊，第一排到第三排超大气帘，主副驾中间气囊（避免二次碰撞）`,
+                keyPoints: ['C-NCAP+中保研双认证', '9横3纵4连环', '2000兆帕热成型钢', '9气囊', '主副驾中间气囊']
+            },
+            {
+                id: 'drive-suspension',
+                category: '旗舰驾控',
+                title: '闭式双腔空簧+连续可变阻尼减振器',
+                isMust: true,
+                content: `• <strong>技术领先：</strong>闭式双腔空簧+连续可变阻尼减振器（友商L90只能调高低，D19可调高低+软硬）<br><br>• <strong>魔毯预瞄：</strong>结合雷达摄像头，坑洼路面也舒适<br><br>• <strong>价值优势：</strong>以前百万豪车才有，现在D19不到30万配备<br><br>• <strong>豪华四驱：</strong>全系标配四驱，顶配三电机，冰雪路面不打滑`,
+                keyPoints: ['闭式双腔空簧', '连续可变阻尼', '高低软硬可调', '魔毯预瞄', '全系四驱']
+            },
+            {
+                id: 'design-front',
+                category: '旗舰美学',
+                title: '前脸设计',
+                content: `• <strong>天际线灯带：</strong>上方贯穿式天际线灯带，下方宽体格栅和超长饰条构成地平线，方圆有度，气势非凡<br><br>• <strong>ADB自适应大灯：</strong>自动识别对向车辆和行人，精准遮蔽远光区域，夜间安全感倍增<br><br>• <strong>百万像素DLP投影大灯（选装）：</strong>窄道示宽光毯、礼让行人动画、泊车领航投影等黑科技`,
+                keyPoints: ['天际线灯带', '天圆地方', 'ADB大灯', 'DLP投影']
+            },
+            {
+                id: 'comfort-third-row',
+                category: '旗舰舒适',
+                title: '第三排超大空间贵宾座',
+                content: `• <strong>黄金布局：</strong>2+2+2六座，中央过道195mm（同级最宽），成年人进出方便，小孩能跑<br><br>• <strong>得房率：</strong>88%得房率，座椅靠背电动调节，最大131°，长途可休息<br><br>• <strong>尊享配置：</strong>同级唯一双扶手设计+侧窗遮阳帘，比高铁一等座还舒服`,
+                keyPoints: ['195mm过道', '88%得房率', '双扶手+遮阳帘', '高铁一等座体验']
+            },
+            {
+                id: 'intel-vla',
+                category: '旗舰智能',
+                title: 'VLA辅助驾驶',
+                content: `• <strong>端到端：</strong>行业领先VLA技术，车位到车位辅助驾驶，导航输入目的地，自动从车位开到目的地车位<br><br>• <strong>全场景：</strong>市区高速都能应对，左右转、掉头、环岛、潮汐车道<br><br>• <strong>语音控制：</strong>可语音指令超车、转弯、停车`,
+                keyPoints: ['VLA技术', '车位到车位', '全场景覆盖']
+            }
+        ];
+
+        // 存储键
+        const STORAGE_KEYS = {
+            STUDY: 'd19_study_records',
+            COACH: 'd19_coach_records',
+            USER: 'd19_current_user'
+        };
+
+        let selectedQuizItems = [];
+        let quizScores = {};
+        let isAdmin = false;
+        let chartInstances = {};
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            renderNav();
+            renderContent();
+            updateStats();
+            
+            // 检查是否已登录学习
+            const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER) || 'null');
+            if (currentUser) {
+                document.getElementById('study-login-modal').classList.remove('show');
+            }
+            
+            // 设置默认时间
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('coach-time').value = now.toISOString().slice(0, 16);
+        });
+
+        // 模式切换
+        function switchMode(mode) {
+            if (mode === 'admin' && !isAdmin) {
+                openAdminModal();
+                return;
+            }
+            
+            // 隐藏所有模式
+            ['study', 'coach', 'analytics', 'admin'].forEach(m => {
+                const el = document.getElementById(`${m}-mode`);
+                if (el) el.classList.add('hidden');
+                const btn = document.getElementById(`btn-${m}`);
+                if (btn) {
+                    btn.classList.remove('active', 'bg-white', 'text-blue-900', 'shadow');
+                    btn.classList.add('text-blue-100');
+                }
+            });
+            
+            // 显示选中模式
+            document.getElementById(`${mode}-mode`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-${mode}`) || document.getElementById('btn-study');
+            activeBtn.classList.add('active', 'bg-white', 'text-blue-900', 'shadow');
+            activeBtn.classList.remove('text-blue-100');
+            
+            const indicators = {
+                'study': '学习模式',
+                'coach': '零跑教练抽查',
+                'analytics': '数据分析看板',
+                'admin': '区域培训管理后台'
+            };
+            document.getElementById('mode-indicator').textContent = indicators[mode];
+            
+            if (mode === 'analytics') initAnalytics();
+            if (mode === 'admin' && isAdmin) initAdminAnalytics();
+        }
+
+        // 学习模式登录
+        function submitStudyLogin() {
+            const store = document.getElementById('study-store').value;
+            const position = document.getElementById('study-position').value;
+            const name = document.getElementById('study-name').value;
+            
+            if (!store || !position || !name) {
+                alert('请填写完整信息');
+                return;
+            }
+            
+            const userInfo = { store, position, name, time: new Date().toISOString() };
+            localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userInfo));
+            
+            // 记录学习行为
+            const studyRecords = JSON.parse(localStorage.getItem(STORAGE_KEYS.STUDY) || '[]');
+            studyRecords.push(userInfo);
+            localStorage.setItem(STORAGE_KEYS.STUDY, JSON.stringify(studyRecords));
+            
+            document.getElementById('study-login-modal').classList.remove('show');
+        }
+
+        // 管理员验证 - 支持两个密码
+        function openAdminModal() {
+            document.getElementById('admin-modal').classList.add('show');
+        }
+        
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.remove('show');
+            document.getElementById('admin-error').classList.add('hidden');
+            document.getElementById('admin-password').value = '';
+        }
+        
+        function verifyAdmin() {
+            const pwd = document.getElementById('admin-password').value;
+            // 支持两个密码：18588810199 或 13911321818
+            if (pwd === '18588810199' || pwd === '13911321818') {
+                isAdmin = true;
+                closeAdminModal();
+                switchMode('admin');
+            } else {
+                document.getElementById('admin-error').classList.remove('hidden');
+            }
+        }
+        
+        function exitAdmin() {
+            isAdmin = false;
+            switchMode('study');
+        }
+
+        // 渲染导航和内容（学习模式）
+        function renderNav() {
+            const nav = document.getElementById('nav-menu');
+            const categories = [...new Set(fullScripts.map(item => item.category))];
+            
+            categories.forEach(cat => {
+                const items = fullScripts.filter(item => item.category === cat);
+                const mustCount = items.filter(i => i.isMust).length;
+                
+                const div = document.createElement('div');
+                div.className = 'px-4 py-3 hover:bg-blue-50 cursor-pointer transition-colors border-l-4 border-transparent hover:border-blue-500';
+                div.onclick = () => scrollToCategory(cat);
+                div.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="font-medium text-gray-700 text-sm">${cat}</span>
+                        ${mustCount > 0 ? `<span class="bg-red-100 text-red-600 text-[10px] px-2 py-0.5 rounded-full font-bold">必讲${mustCount}项</span>` : ''}
+                    </div>
+                    <div class="text-xs text-gray-400 mt-1">${items.length}个讲解点</div>
+                `;
+                nav.appendChild(div);
+            });
+        }
+
+        function renderContent(filter = '') {
+            const container = document.getElementById('content-area');
+            container.innerHTML = '';
+            
+            const categories = [...new Set(fullScripts.map(item => item.category))];
+            
+            categories.forEach(cat => {
+                const items = fullScripts.filter(item => item.category === cat && (
+                    !filter || item.title.includes(filter) || item.content.includes(filter)
+                ));
+                
+                if (items.length === 0) return;
+                
+                const section = document.createElement('div');
+                section.className = 'mb-8 scroll-mt-40';
+                section.id = `cat-${cat}`;
+                
+                let html = `
+                    <div class="flex items-center mb-4 sticky top-32 bg-gray-50 py-2 z-10 border-b border-gray-200">
+                        <h2 class="text-lg font-bold text-blue-900">${cat}</h2>
+                        <div class="ml-4 text-xs text-gray-500">${items.length}个讲解要点</div>
+                    </div>
+                    <div class="grid gap-4">
+                `;
+                
+                items.forEach(item => {
+                    const keyPointsHtml = item.keyPoints ? 
+                        `<div class="mt-3 flex flex-wrap gap-2">
+                            ${item.keyPoints.map(kp => `<span class="bg-blue-50 text-blue-700 text-xs px-2 py-1 rounded border border-blue-200">${kp}</span>`).join('')}
+                        </div>` : '';
+                    
+                    html += `
+                        <div class="script-card bg-white rounded-xl shadow-sm border ${item.isMust ? 'border-red-200 ring-1 ring-red-100' : 'border-gray-200'} p-5" id="${item.id}">
+                            <div class="flex justify-between items-start mb-3">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h3 class="font-bold text-base text-gray-900">${item.title}</h3>
+                                    ${item.isMust ? `<span class="must-tag text-white text-xs px-2 py-1 rounded font-bold animate-pulse">必讲</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="prose prose-sm max-w-none text-gray-600 leading-relaxed text-sm">
+                                ${item.content}
+                            </div>
+                            ${keyPointsHtml}
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+                section.innerHTML = html;
+                container.appendChild(section);
+            });
+        }
+
+        function filterContent(keyword) {
+            renderContent(keyword);
+        }
+
+        function scrollToCategory(cat) {
+            const el = document.getElementById(`cat-${cat}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function updateStats() {
+            document.getElementById('total-items').textContent = fullScripts.length;
+            document.getElementById('must-items').textContent = fullScripts.filter(i => i.isMust).length;
+        }
+
+        // 老虎机滚动效果
+        let isRolling = false;
+        
+        function startRolling() {
+            if (isRolling) return;
+            
+            // 验证基础信息
+            const city = document.getElementById('coach-city').value;
+            const store = document.getElementById('coach-store').value;
+            const coach = document.getElementById('coach-name').value;
+            const staff = document.getElementById('coach-staff').value;
+            const time = document.getElementById('coach-time').value;
+            
+            if (!city || !store || !coach || !staff || !time) {
+                alert('请填写完整的基础信息');
+                return;
+            }
+            
+            isRolling = true;
+            const btn = document.getElementById('roll-btn');
+            const icon = document.getElementById('roll-icon');
+            const text = document.getElementById('roll-text');
+            
+            btn.disabled = true;
+            icon.classList.remove('hidden');
+            text.textContent = '滚动抽取中...';
+            
+            // 准备滚动列表
+            const slotList = document.getElementById('slot-list');
+            let html = '';
+            for (let i = 0; i < 10; i++) {
+                coreSellingPoints.forEach((item) => {
+                    html += `<div class="slot-item" data-id="${item.id}">${item.category} - ${item.title}</div>`;
+                });
+            }
+            slotList.innerHTML = html;
+            
+            // 滚动动画
+            let position = 0;
+            const speed = 30;
+            const totalScroll = Math.floor(Math.random() * 500) + 1000;
+            
+            const roll = setInterval(() => {
+                position += speed;
+                slotList.style.transform = `translateY(-${position}px)`;
+                
+                const items = slotList.querySelectorAll('.slot-item');
+                items.forEach(item => item.classList.remove('highlight'));
+                const centerIndex = Math.floor(position / 60) + 1;
+                if (items[centerIndex]) {
+                    items[centerIndex].classList.add('highlight');
+                }
+                
+                if (position >= totalScroll) {
+                    clearInterval(roll);
+                    finishRolling();
+                }
+            }, 20);
+        }
+        
+        function finishRolling() {
+            // 随机选择4个不重复的卖点
+            const shuffled = [...coreSellingPoints].sort(() => 0.5 - Math.random());
+            selectedQuizItems = shuffled.slice(0, 4);
+            
+            isRolling = false;
+            const btn = document.getElementById('roll-btn');
+            const icon = document.getElementById('roll-icon');
+            const text = document.getElementById('roll-text');
+            
+            btn.disabled = false;
+            icon.classList.add('hidden');
+            text.textContent = '🎲 重新抽取';
+            btn.classList.remove('from-blue-600', 'to-blue-700');
+            btn.classList.add('from-gray-600', 'to-gray-700');
+            
+            renderSelectedItems();
+        }
+        
+        function renderSelectedItems() {
+            const container = document.getElementById('quiz-items');
+            container.innerHTML = '';
+            quizScores = {};
+            
+            selectedQuizItems.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'bg-gray-50 rounded-lg p-4 border border-gray-200';
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">${item.category}</span>
+                            <h4 class="font-bold text-gray-900 mt-1">${item.title}</h4>
+                        </div>
+                        <span class="text-xs text-gray-500">满分: ${item.score}分</span>
+                    </div>
+                    <div class="flex gap-1 mt-3">
+                        ${[1,2,3,4,5,6,7,8,9,10].map(score => `
+                            <button onclick="setQuizScore(${index}, ${score}, ${item.score})" 
+                                    class="quiz-score-btn flex-1 h-8 rounded border ${score <= 6 ? 'border-red-200 text-red-600 hover:bg-red-50' : score <= 8 ? 'border-yellow-200 text-yellow-600 hover:bg-yellow-50' : 'border-green-200 text-green-600 hover:bg-green-50'} text-xs font-bold transition-all"
+                                    data-idx="${index}" data-score="${score}">
+                                ${score}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="mt-2 text-right text-sm font-bold text-gray-700" id="score-display-${index}">未评分</div>
+                `;
+                container.appendChild(div);
+            });
+            
+            document.getElementById('quiz-area').classList.remove('hidden');
+        }
+        
+        function setQuizScore(index, tenScore, maxScore) {
+            const actualScore = Math.round((tenScore / 10) * maxScore);
+            quizScores[index] = { tenScore, actualScore, maxScore };
+            
+            // 更新按钮样式
+            document.querySelectorAll(`[data-idx="${index}"]`).forEach(btn => {
+                btn.style.backgroundColor = '';
+                btn.style.color = '';
+                btn.classList.remove('ring-2', 'ring-blue-500');
+            });
+            
+            const activeBtn = document.querySelector(`[data-idx="${index}"][data-score="${tenScore}"]`);
+            activeBtn.style.backgroundColor = '#3b82f6';
+            activeBtn.style.color = 'white';
+            activeBtn.classList.add('ring-2', 'ring-blue-500');
+            
+            const display = document.getElementById(`score-display-${index}`);
+            const rating = tenScore >= 9 ? '优秀' : tenScore >= 7 ? '良好' : tenScore >= 6 ? '合格' : '待改进';
+            const colorClass = tenScore >= 6 ? 'text-green-600' : 'text-red-600';
+            display.innerHTML = `<span class="${colorClass}">${actualScore}/${maxScore}分 (${rating})</span>`;
+        }
+        
+        function submitCoachQuiz() {
+            if (Object.keys(quizScores).length < 4) {
+                alert('请为所有4个项目评分');
+                return;
+            }
+            
+            const record = {
+                id: Date.now(),
+                type: 'coach',
+                date: document.getElementById('coach-time').value,
+                city: document.getElementById('coach-city').value,
+                store: document.getElementById('coach-store').value,
+                coachName: document.getElementById('coach-name').value,
+                staffName: document.getElementById('coach-staff').value,
+                items: selectedQuizItems.map((item, idx) => ({
+                    ...item,
+                    score: quizScores[idx].actualScore,
+                    tenScore: quizScores[idx].tenScore
+                }))
+            };
+            
+            record.totalScore = Object.values(quizScores).reduce((sum, s) => sum + s.actualScore, 0);
+            record.maxTotal = 40;
+            record.avgScore = (record.totalScore / 4).toFixed(1);
+            record.passRate = Math.round((Object.values(quizScores).filter(s => s.tenScore >= 6).length / 4) * 100);
+            
+            const records = JSON.parse(localStorage.getItem(STORAGE_KEYS.COACH) || '[]');
+            records.push(record);
+            localStorage.setItem(STORAGE_KEYS.COACH, JSON.stringify(records));
+            
+            // 显示结果
+            const resultDiv = document.getElementById('coach-result');
+            const isPass = record.avgScore >= 6;
+            resultDiv.innerHTML = `
+                <div class="bg-${isPass ? 'green' : 'red'}-50 rounded-xl p-6 border border-${isPass ? 'green' : 'red'}-200">
+                    <h3 class="font-bold text-lg mb-4">${isPass ? '✅ 抽查完成' : '⚠️ 需加强'}</h3>
+                    <div class="grid grid-cols-3 gap-4 text-center mb-4">
+                        <div class="bg-white rounded p-3">
+                            <div class="text-xl font-bold text-blue-600">${record.totalScore}/40</div>
+                            <div class="text-xs text-gray-500">总分</div>
+                        </div>
+                        <div class="bg-white rounded p-3">
+                            <div class="text-xl font-bold text-green-600">${record.avgScore}</div>
+                            <div class="text-xs text-gray-500">平均分</div>
+                        </div>
+                        <div class="bg-white rounded p-3">
+                            <div class="text-xl font-bold ${isPass ? 'text-green-600' : 'text-red-600'}">${record.passRate}%</div>
+                            <div class="text-xs text-gray-500">合格率</div>
+                        </div>
+                    </div>
+                    <button onclick="switchMode('analytics')" class="w-full bg-blue-600 text-white py-2 rounded-lg font-medium hover:bg-blue-700">
+                        查看数据分析
+                    </button>
+                </div>
+            `;
+            resultDiv.classList.remove('hidden');
+        }
+
+        // 基础数据分析（公开版）
+        function initAnalytics() {
+            const coachRecords = JSON.parse(localStorage.getItem(STORAGE_KEYS.COACH) || '[]');
+            
+            document.getElementById('stat-total-records').textContent = coachRecords.length;
+            
+            if (coachRecords.length === 0) {
+                document.getElementById('stat-total-stores').textContent = 0;
+                document.getElementById('stat-avg-score').textContent = 0;
+                document.getElementById('stat-pass-rate').textContent = '0%';
+                
+                // 清空图表
+                if (chartInstances.city) chartInstances.city.destroy();
+                if (chartInstances.score) chartInstances.score.destroy();
+                return;
+            }
+            
+            const stores = [...new Set(coachRecords.map(r => r.store))];
+            document.getElementById('stat-total-stores').textContent = stores.length;
+            
+            const avgScore = (coachRecords.reduce((sum, r) => sum + parseFloat(r.avgScore), 0) / coachRecords.length).toFixed(1);
+            document.getElementById('stat-avg-score').textContent = avgScore;
+            
+            const passRate = Math.round((coachRecords.filter(r => r.avgScore >= 6).length / coachRecords.length) * 100);
+            document.getElementById('stat-pass-rate').textContent = passRate + '%';
+            
+            // 龙虎榜
+            const storeStats = {};
+            coachRecords.forEach(r => {
+                if (!storeStats[r.store]) {
+                    storeStats[r.store] = { store: r.store, city: r.city, total: 0, count: 0, passCount: 0 };
+                }
+                storeStats[r.store].total += parseFloat(r.avgScore);
+                storeStats[r.store].count += 1;
+                if (r.avgScore >= 6) storeStats[r.store].passCount += 1;
+            });
+            
+            const sortedStores = Object.values(storeStats).map(s => ({
+                ...s,
+                avg: (s.total / s.count).toFixed(1),
+                passRate: Math.round((s.passCount / s.count) * 100)
+            })).sort((a, b) => b.avg - a.avg);
+            
+            const tbody = document.getElementById('leaderboard-body');
+            tbody.innerHTML = sortedStores.map((s, i) => `
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-4 py-3">
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full ${i < 3 ? 'bg-yellow-100 text-yellow-700 font-bold' : 'bg-gray-100 text-gray-600'} text-xs">
+                            ${i + 1}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 font-medium text-gray-900">${s.store}</td>
+                    <td class="px-4 py-3 text-gray-500 text-xs">${s.city}</td>
+                    <td class="px-4 py-3 text-center">${s.count}</td>
+                    <td class="px-4 py-3 text-center font-bold text-blue-600">${s.avg}</td>
+                    <td class="px-4 py-3 text-center">
+                        <span class="${s.passRate >= 80 ? 'text-green-600 bg-green-50' : s.passRate >= 60 ? 'text-yellow-600 bg-yellow-50' : 'text-red-600 bg-red-50'} px-2 py-1 rounded-full text-xs font-medium">
+                            ${s.passRate}%
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // 城市分布图
+            const cityCount = {};
+            coachRecords.forEach(r => {
+                cityCount[r.city] = (cityCount[r.city] || 0) + 1;
+            });
+            
+            if (chartInstances.city) chartInstances.city.destroy();
+            chartInstances.city = new Chart(document.getElementById('cityChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(cityCount),
+                    datasets: [{
+                        data: Object.values(cityCount),
+                        backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#14B8A6']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { 
+                            position: 'right', 
+                            labels: { boxWidth: 12, font: { size: 10 } } 
+                        } 
+                    }
+                }
+            });
+            
+            // 分数段分布
+            const ranges = { '优秀(9-10分)': 0, '良好(7-8分)': 0, '合格(6分)': 0, '待改进(<6分)': 0 };
+            coachRecords.forEach(r => {
+                const s = parseFloat(r.avgScore);
+                if (s >= 9) ranges['优秀(9-10分)']++;
+                else if (s >= 7) ranges['良好(7-8分)']++;
+                else if (s >= 6) ranges['合格(6分)']++;
+                else ranges['待改进(<6分)']++;
+            });
+            
+            if (chartInstances.score) chartInstances.score.destroy();
+            chartInstances.score = new Chart(document.getElementById('scoreDistChart'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(ranges),
+                    datasets: [{
+                        label: '人次',
+                        data: Object.values(ranges),
+                        backgroundColor: ['#10B981', '#3B82F6', '#F59E0B', '#EF4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
+            });
+        }
+
+        // 管理员深度分析
+        function initAdminAnalytics() {
+            // 销毁旧图表避免重叠
+            if (chartInstances.adminCity) chartInstances.adminCity.destroy();
+            if (chartInstances.adminStore) chartInstances.adminStore.destroy();
+            
+            const studyRecords = JSON.parse(localStorage.getItem(STORAGE_KEYS.STUDY) || '[]');
+            const coachRecords = JSON.parse(localStorage.getItem(STORAGE_KEYS.COACH) || '[]');
+            
+            document.getElementById('admin-study-count').textContent = studyRecords.length;
+            document.getElementById('admin-quiz-count').textContent = coachRecords.length;
+            
+            // 计算覆盖城市和门店
+            const allCities = new Set();
+            const allStores = new Set();
+            
+            studyRecords.forEach(r => {
+                if (r.store) allStores.add(r.store);
+                // 从门店名称提取城市（简单逻辑）
+                const cityMatch = r.store?.match(/零跑中心|零跑体验中心|零跑(.+?)店/);
+                if (cityMatch) allCities.add(cityMatch[1]);
+            });
+            
+            coachRecords.forEach(r => {
+                if (r.city) allCities.add(r.city);
+                if (r.store) allStores.add(r.store);
+            });
+            
+            document.getElementById('admin-city-count').textContent = allCities.size || 0;
+            document.getElementById('admin-store-count').textContent = allStores.size || 0;
+            
+            if (coachRecords.length > 0) {
+                const passRate = Math.round((coachRecords.filter(r => r.avgScore >= 6).length / coachRecords.length) * 100);
+                document.getElementById('admin-pass-rate').textContent = passRate + '%';
+                
+                // 城市对比图
+                const cityScores = {};
+                coachRecords.forEach(r => {
+                    if (!cityScores[r.city]) cityScores[r.city] = [];
+                    cityScores[r.city].push(parseFloat(r.avgScore));
+                });
+                
+                const cityAvgs = Object.keys(cityScores).map(city => ({
+                    city,
+                    avg: (cityScores[city].reduce((a,b) => a+b, 0) / cityScores[city].length).toFixed(1)
+                })).sort((a,b) => b.avg - a.avg);
+                
+                chartInstances.adminCity = new Chart(document.getElementById('adminCityChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: cityAvgs.map(c => c.city),
+                        datasets: [{
+                            label: '平均得分',
+                            data: cityAvgs.map(c => c.avg),
+                            backgroundColor: '#3B82F6',
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { 
+                            y: { 
+                                beginAtZero: true, 
+                                max: 10,
+                                grid: { color: 'rgba(0,0,0,0.05)' }
+                            },
+                            x: {
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+                
+                // 门店参与热力图（Top 15）
+                const storeCount = {};
+                coachRecords.forEach(r => {
+                    storeCount[r.store] = (storeCount[r.store] || 0) + 1;
+                });
+                
+                const topStores = Object.entries(storeCount)
+                    .sort((a,b) => b[1] - a[1])
+                    .slice(0, 15);
+                
+                chartInstances.adminStore = new Chart(document.getElementById('adminStoreChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: topStores.map(s => s[0].length > 8 ? s[0].substring(0, 8) + '...' : s[0]),
+                        datasets: [{
+                            label: '抽查次数',
+                            data: topStores.map(s => s[1]),
+                            backgroundColor: '#8B5CF6',
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: { legend: { display: false } },
+                        scales: { 
+                            x: { 
+                                beginAtZero: true,
+                                grid: { color: 'rgba(0,0,0,0.05)' }
+                            },
+                            y: {
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+                
+                // 薄弱环节分析
+                const weakItems = {};
+                coachRecords.forEach(r => {
+                    r.items.forEach(item => {
+                        if (item.tenScore < 6) {
+                            const key = `${item.category}-${item.title}`;
+                            weakItems[key] = (weakItems[key] || 0) + 1;
+                        }
+                    });
+                });
+                
+                const sortedWeak = Object.entries(weakItems).sort((a,b) => b[1] - a[1]).slice(0, 5);
+                const weakContainer = document.getElementById('admin-weak-points');
+                
+                if (sortedWeak.length > 0) {
+                    weakContainer.innerHTML = sortedWeak.map(([key, count]) => {
+                        const [cat, title] = key.split('-');
+                        return `
+                            <div class="flex justify-between items-center bg-white p-3 rounded border border-red-200 shadow-sm">
+                                <div>
+                                    <div class="text-xs text-gray-500">${cat}</div>
+                                    <div class="text-sm font-medium text-gray-800">${title}</div>
+                                </div>
+                                <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-bold">${count}次低分</span>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    weakContainer.innerHTML = `
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-4 flex items-center justify-center text-green-700">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span class="text-sm">所有项目表现良好，暂无低分弱项</span>
+                        </div>
+                    `;
+                }
+                
+                // 数据表格
+                const tableBody = document.getElementById('admin-data-table');
+                if (coachRecords.length > 0) {
+                    tableBody.innerHTML = coachRecords.slice(-20).reverse().map(r => `
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-3 py-2 whitespace-nowrap">${new Date(r.date).toLocaleString()}</td>
+                            <td class="px-3 py-2"><span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-[10px] font-medium">教练抽查</span></td>
+                            <td class="px-3 py-2">${r.city}</td>
+                            <td class="px-3 py-2 text-xs max-w-[150px] truncate" title="${r.store}">${r.store}</td>
+                            <td class="px-3 py-2 text-xs">${r.staffName}</td>
+                            <td class="px-3 py-2 text-center font-bold ${parseFloat(r.avgScore) >= 6 ? 'text-green-600' : 'text-red-600'}">${r.avgScore}</td>
+                            <td class="px-3 py-2 text-center">
+                                <span class="${r.avgScore >= 6 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'} px-2 py-0.5 rounded text-xs font-medium">
+                                    ${r.avgScore >= 6 ? '合格' : '不合格'}
+                                </span>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } else {
+                // 无数据状态
+                document.getElementById('admin-pass-rate').textContent = '0%';
+                document.getElementById('admin-weak-points').innerHTML = `
+                    <div class="bg-gray-50 border border-gray-200 rounded-lg p-8 text-center text-gray-400">
+                        <svg class="w-12 h-12 mx-auto mb-2 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        <p class="text-sm">暂无抽查数据，开始抽查后将显示分析图表</p>
+                    </div>
+                `;
+                
+                // 创建空白图表框架
+                chartInstances.adminCity = new Chart(document.getElementById('adminCityChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['暂无数据'],
+                        datasets: [{
+                            label: '平均得分',
+                            data: [0],
+                            backgroundColor: '#E5E7EB'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, max: 10 } }
+                    }
+                });
+                
+                chartInstances.adminStore = new Chart(document.getElementById('adminStoreChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['暂无数据'],
+                        datasets: [{
+                            label: '抽查次数',
+                            data: [0],
+                            backgroundColor: '#E5E7EB'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+        }
+        
+        function exportAllData() {
+            const coachRecords = JSON.parse(localStorage.getItem(STORAGE_KEYS.COACH) || '[]');
+            if (coachRecords.length === 0) return alert('无数据可导出');
+            
+            let csv = '时间,城市,门店,教练,被抽查人,平均分,合格率,抽中项目\n';
+            coachRecords.forEach(r => {
+                const items = r.items.map(i => `${i.title}(${i.score}分)`).join(';');
+                csv += `${r.date},${r.city},${r.store},${r.coachName},${r.staffName},${r.avgScore},${r.passRate}%,${items}\n`;
+            });
+            
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `D19_区域培训数据_${new Date().toLocaleDateString()}.csv`;
+            link.click();
+        }
+        
+        function clearAllData() {
+            if (confirm('确定清空所有数据？不可恢复！')) {
+                localStorage.removeItem(STORAGE_KEYS.STUDY);
+                localStorage.removeItem(STORAGE_KEYS.COACH);
+                localStorage.removeItem(STORAGE_KEYS.USER);
+                alert('数据已清空');
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
